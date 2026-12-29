@@ -10,6 +10,66 @@
     ]
   },
   {
+    "objectID": "xrd.html",
+    "href": "xrd.html",
+    "title": "XRD",
+    "section": "",
+    "text": "What an ordinary X-ray misses\nAn ordinary X-ray image is a shadow. It shows how much of the beam was stopped, which depends on how dense the material is and how thick it is. It cannot separate the two.\nThink of two windows: one thick and lightly tinted, the other thin and heavily tinted. Both can let through the same amount of light, so both cast the same shadow, even though they are different pieces of glass.\nThe same thing happens with carbon. Diamond is about one and a half times as dense as graphite, so a 1 mm slice of diamond casts almost the same X-ray shadow as a 1.6 mm slice of graphite. Both are pure carbon. What makes one hard and clear and the other soft and black is how the atoms are arranged, and the shadow says nothing about that.",
+    "crumbs": [
+      "XRD"
+    ]
+  },
+  {
+    "objectID": "xrd.html#what-the-scattered-x-rays-add",
+    "href": "xrd.html#what-the-scattered-x-rays-add",
+    "title": "XRD",
+    "section": "What the scattered X-rays add",
+    "text": "What the scattered X-rays add\nNot every X-ray is stopped or passes straight through. A few are scattered off to the side, and the angle they leave at depends on how far apart the atoms are. X-ray diffraction (XRD) measures those.\nThe link between angle and spacing is Bragg’s law:\n\\[\n2d\\sin\\theta = n\\,\\frac{hc}{E}\n\\]\n\n\\(d\\) is the spacing between repeating layers of atoms or molecules.\n\\(2\\theta\\) is the angle between the incoming beam and the scattered X-ray.\n\\(E\\) is the photon energy, and \\(hc\\) is a constant (1.24 keV·nm).\n\\(n\\) is a whole number: 1, 2, 3 and so on.\n\nWe know the energy, 22.1 keV. The angle comes from the geometry of the system. We set where the detector sits: how far it is from the sample, how it is tilted, and where the beam lands on it. That fixes the scattering angle at every pixel, so a pixel’s address is an angle. If a pixel lights up, we know the angle those X-rays scattered at.\nThe only unknown left is the spacing. Small spacings scatter to large angles, and large spacings to small angles.",
+    "crumbs": [
+      "XRD"
+    ]
+  },
+  {
+    "objectID": "xrd.html#why-crystals-and-why-rings",
+    "href": "xrd.html#why-crystals-and-why-rings",
+    "title": "XRD",
+    "section": "Why crystals, and why rings",
+    "text": "Why crystals, and why rings\nThe scatter from one pair of neighbouring atoms is far too weak to see. In a crystal the same spacing repeats thousands of times, and at the Bragg angle all of those weak signals add together. This is why XRD grew up as a tool for crystallography.\nWe use two well-known crystalline powders to calibrate the system: silver behenate (AgBh), which has a large spacing, and lanthanum hexaboride (LaB6), which has much smaller ones.\nA powder is a huge number of tiny crystals pointing in every direction. Bragg’s law fixes the angle away from the beam, but not the direction around it. Some crystals send X-rays up, some down, some sideways, all at the same angle. Together they draw a ring.\n\n\nCode\nfig, axes = plt.subplots(1, 3, figsize=(11, 3), constrained_layout=True)\nfor ax, key, title in zip(axes, (\"agbh\", \"lab6\", \"background\"), (\"AgBh\", \"LaB6\", \"Background\")):\n    ax.imshow(display_image(frames[key]), cmap=\"afmhot\", origin=\"upper\", interpolation=\"nearest\")\n    ax.set_title(title)\n    ax.set_xticks([])\n    ax.set_yticks([])\nplt.show()\n\n\n\n\n\n\n\n\nFigure 1: Detector images. The two crystalline powders give rings. With no sample (background) there is only a smooth glow around the beam.\n\n\n\n\n\nThe beam centre is near the left edge of the detector, so we see part of each ring. The dark shape at the centre is the beamstop. It is semi-transparent: it stops most of the direct beam and lets a little through.",
+    "crumbs": [
+      "XRD"
+    ]
+  },
+  {
+    "objectID": "xrd.html#from-a-2d-image-to-a-1d-plot",
+    "href": "xrd.html#from-a-2d-image-to-a-1d-plot",
+    "title": "XRD",
+    "section": "From a 2D image to a 1D plot",
+    "text": "From a 2D image to a 1D plot\nWhat tells us the spacing is how far a ring is from the centre, not where we look around it. So we can reduce the whole image to one curve: brightness against distance from the centre.\n\nDraw one line outwards from the beam centre. Each time it crosses a ring, the brightness jumps. That already gives a 1D plot, but a noisy one, because it uses very few pixels.\nDo the same in every direction and average. The rings are in the same place on every line, so they stay. The noise is random, so it averages away.\n\nThis is called azimuthal integration.\nBy convention the horizontal axis is not distance in pixels but \\(q = 2\\pi/d\\), in nm\\(^{-1}\\). It is still the atomic spacing, just inverted: a spacing of 1 nm appears at \\(2\\pi/(1\\ \\mathrm{nm}) \\approx 6.28\\) nm\\(^{-1}\\), and smaller spacings appear further to the right.\n\n\nCode\nimage = frames[\"agbh\"]\nq_avg, i_avg = azimuthal_average(image, q_map)\n(cx, cy), profiles = radial_profiles(image, q_map, (0,))\nq_line, i_line, xs, ys = profiles[0]\nrings = [q_avg[p] for p in find_curve_peaks(q_avg, np.log(np.clip(i_avg, 1e-6, None)), 0.9, 0.15) if q_avg[p] &lt; 6]\n\nfig = plt.figure(figsize=(11, 5), constrained_layout=True)\ngrid = fig.add_gridspec(2, 2, width_ratios=(1, 1.35))\nax_image = fig.add_subplot(grid[:, 0])\nax_line = fig.add_subplot(grid[0, 1])\nax_avg = fig.add_subplot(grid[1, 1], sharex=ax_line, sharey=ax_line)\n\nax_image.imshow(display_image(image), cmap=\"afmhot\", origin=\"upper\", interpolation=\"nearest\")\nax_image.plot([cx, 290], [cy, cy], color=\"cyan\", lw=1.5)\nax_image.plot(cx, cy, \"o\", color=\"cyan\", ms=5)\n_, diagonal = radial_profiles(image, q_map, (-50,))\nq_diag, _, x_diag, y_diag = diagonal[0]\nfor number, q_ring in enumerate(rings, start=1):\n    k = int(np.argmin(np.abs(q_diag - q_ring)))\n    ax_image.text(x_diag[k], y_diag[k], str(number), color=\"black\", fontsize=9, ha=\"center\", va=\"center\",\n                  bbox=dict(boxstyle=\"circle,pad=0.2\", fc=\"white\", ec=\"none\"))\nax_image.set_xlim(0, 290)\nax_image.set_ylim(cy + 190, cy - 190)\nax_image.set_xticks([])\nax_image.set_yticks([])\nax_image.set_title(\"2D image\")\n\nax_line.semilogy(q_line, np.where(i_line &gt; 0, i_line, np.nan), color=\"#0097a7\", lw=1)\nax_line.set_title(\"Along one line\")\nax_avg.semilogy(q_avg, i_avg, color=\"black\", lw=1.5)\nax_avg.set_title(\"Averaged over all directions\")\nfor number, q_ring in enumerate(rings, start=1):\n    height = i_avg[int(np.argmin(np.abs(q_avg - q_ring)))]\n    ax_avg.annotate(str(number), (q_ring, height), xytext=(0, 6), textcoords=\"offset points\", ha=\"center\")\nax_line.set_xlim(XMIN_NM, 7)\nax_line.set_ylim(1.5e-3, 2)\nax_line.tick_params(labelbottom=False)\nax_avg.set_xlabel(r\"$q$ (nm$^{-1}$)\")\nfor ax in (ax_line, ax_avg):\n    ax.set_ylabel(\"brightness\")\nplt.show()\n\n\n\n\n\n\n\n\nFigure 2: AgBh, zoomed in on the inner rings. Each numbered ring on the image becomes the peak with the same number. Top right: brightness along the single cyan line. Bottom right: the average over all directions. The brightness scale is logarithmic so that the faint outer rings are visible.",
+    "crumbs": [
+      "XRD"
+    ]
+  },
+  {
+    "objectID": "xrd.html#reading-the-result",
+    "href": "xrd.html#reading-the-result",
+    "title": "XRD",
+    "section": "Reading the result",
+    "text": "Reading the result\nThe first AgBh ring is at 1.07 nm\\(^{-1}\\), which is a spacing of 5.85 nm. The inner rings after it are evenly spaced because they come from that same spacing, with \\(n\\) = 2, 3, 4 and so on in Bragg’s law. The three outer rings, beyond 13 nm\\(^{-1}\\), come from other, much smaller spacings in the same crystal.\nThe first clear LaB6 ring is at 15.5 nm\\(^{-1}\\), a spacing of about 0.41 nm. That is roughly fourteen times smaller than AgBh, so it scatters much further out: 7.9° from the beam, compared with 0.55°.\n\n\nCode\nfig, axes = plt.subplots(1, 3, figsize=(11, 3.5), constrained_layout=True)\nfor ax, key, title, color in zip(\n    axes,\n    (\"agbh\", \"lab6\", \"background\"),\n    (\"AgBh\", \"LaB6\", \"Background\"),\n    (\"#1f77b4\", \"#d62728\", \"#7f7f7f\"),\n):\n    q, intensity = curves[key]\n    ax.semilogy(q, np.where(intensity &gt; 0, intensity, np.nan), color=color, lw=1.2)\n    ax.set_xlim(XMIN_NM, 23)\n    ax.set_title(title)\n    ax.set_xlabel(r\"$q$ (nm$^{-1}$)\")\naxes[0].set_ylabel(\"brightness\")\nplt.show()\n\n\n\n\n\n\n\n\nFigure 3: The three images as 1D plots, on the same horizontal axis. Logarithmic brightness scale.\n\n\n\n\n\nAn ordinary X-ray would have shown three shadows. These curves show how far apart the atoms and molecules are.",
+    "crumbs": [
+      "XRD"
+    ]
+  },
+  {
+    "objectID": "xrd.html#amorphous-materials-and-soft-tissue",
+    "href": "xrd.html#amorphous-materials-and-soft-tissue",
+    "title": "XRD",
+    "section": "Amorphous materials and soft tissue",
+    "text": "Amorphous materials and soft tissue\nNot everything is a crystal. In an amorphous material, such as a liquid or glass, the molecules still have a certain size, so neighbours sit at roughly the same distance from each other. But the structure is disordered, and there is no pattern that repeats over long distances.\nThe scatter therefore comes from a range of spacings around a typical value, not from one exact spacing. Instead of fine rings we get a broad, blurred one, and in the 1D plot a broad peak. Its position still tells us the typical spacing, and its width reflects how disordered the structure is.\nSoft tissue is a combination of the two. Water is amorphous and gives a broad peak. Collagen is structured: its molecules pack together in a regular way, which gives more defined peaks. A tissue measurement contains both, added together in one curve.",
+    "crumbs": [
+      "XRD"
+    ]
+  },
+  {
     "objectID": "water_rich.html",
     "href": "water_rich.html",
     "title": "1  The difference between cohorts is in the water-rich scans",

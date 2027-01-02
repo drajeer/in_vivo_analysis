@@ -1,0 +1,67 @@
+/* One look for every page: the answer first, one main figure, details one click away. */
+:root { --ink: #1f2d3d; --muted: #5b6876; --accent: #1f77b4; --soft: #f2f7fc; --line: #dde3ea; --warn: #e8890c; --warn-soft: #fdf5ea; }
+
+main p, main li { line-height: 1.65; }
+main h2 { margin-top: 2.4rem; border-bottom: none; }
+img.figure-img, .quarto-figure img, .cell-output-display img { max-width: 100% !important; height: auto !important; }
+.cell-output-display { overflow-x: visible !important; }
+figcaption, .figure-caption { color: var(--muted); font-size: 0.88rem; line-height: 1.5; }
+
+/* the answer, at the top of every page */
+.answer { font-size: 1.3rem; line-height: 1.5; color: var(--ink); background: var(--soft); border-left: 6px solid var(--accent);
+  border-radius: 6px; padding: 1rem 1.2rem; margin: 0.8rem 0 1.8rem; }
+.answer p { margin: 0; line-height: 1.5; }
+
+/* the headline number */
+.headline { display: grid; grid-template-columns: auto 1fr; gap: 1.5rem; align-items: center; border: 1px solid var(--line); border-radius: 12px;
+  padding: 1.1rem 1.4rem; margin: 1.4rem 0; }
+.headline p { margin: 0; }
+.headline-number p { font-size: 3rem; font-weight: 700; line-height: 1.05; color: var(--accent); white-space: nowrap; }
+
+/* patient flow */
+.flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.6rem; margin: 1.2rem 0 1.6rem; padding: 0; }
+.flow-step { position: relative; border: 1px solid var(--line); border-radius: 10px; background: #fff; padding: 0.8rem 0.9rem; }
+.flow-step:not(:last-child)::after { content: "→"; position: absolute; right: -1.3rem; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 1.1rem; }
+.flow-step.last { border: 2px solid var(--accent); background: var(--soft); }
+.flow-number { display: block; font-size: 1.9rem; font-weight: 700; line-height: 1.1; color: var(--ink); }
+.flow-label { display: block; font-size: 0.88rem; line-height: 1.4; color: var(--muted); margin-top: 0.25rem; }
+
+/* links to the other pages */
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: 1.2rem 0; }
+.card-link { display: block; border: 1px solid var(--line); border-radius: 10px; padding: 0.9rem 1rem; text-decoration: none; color: inherit; background: #fff; }
+.card-link:hover, .card-link:focus { border-color: var(--accent); background: var(--soft); color: inherit; }
+.card-title { display: block; font-weight: 600; color: var(--accent); }
+.card-text { display: block; font-size: 0.9rem; line-height: 1.45; color: var(--muted); margin-top: 0.25rem; }
+
+/* mammograms of each density */
+.mammo-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin: 1rem 0 0.6rem; }
+.mammo-strip.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.mammo-card { border: 1px solid var(--line); border-radius: 10px; padding: 0.6rem; background: #fff; }
+.mammo-title { font-weight: 600; font-size: 0.95rem; line-height: 1.35; margin-bottom: 0.5rem; }
+.mammo-strip:not(.three) .mammo-title { min-height: 2.6rem; }
+.mammo-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; background: #000; border-radius: 6px; overflow: hidden; }
+.mammo-pair img { width: 100%; height: auto; display: block; }
+.mammo-sides { display: grid; grid-template-columns: 1fr 1fr; text-align: center; font-size: 0.75rem; color: var(--muted); margin-top: 0.2rem; }
+.mammo-rate { font-size: 2rem; font-weight: 700; line-height: 1.1; color: var(--accent); margin-top: 0.5rem; }
+.mammo-bar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; margin: 0.3rem 0; }
+.mammo-bar span { display: block; height: 100%; background: var(--accent); }
+.mammo-note { font-size: 0.82rem; line-height: 1.4; color: var(--muted); }
+
+/* what this doesn't show */
+.caution { border-left: 5px solid var(--warn); background: var(--warn-soft); border-radius: 6px; padding: 0.8rem 1.1rem; margin: 2rem 0 1.5rem; }
+.caution p:last-child { margin-bottom: 0; }
+
+/* previous and next question, at the foot of every page */
+.page-navigation { border-top: 1px solid var(--line); margin-top: 2rem; padding-top: 1rem; }
+.page-navigation .nav-page a { font-size: 1.05rem; font-weight: 600; color: var(--accent); }
+main li a, main p a { overflow-wrap: anywhere; }
+
+@media (max-width: 800px) {
+  .cards, .mammo-strip.three { grid-template-columns: 1fr; }
+  .mammo-strip { grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+  .flow { grid-template-columns: 1fr; }
+  .flow-step:not(:last-child)::after { content: "↓"; right: auto; left: 50%; top: auto; bottom: -1.5rem; transform: translateX(-50%); }
+  .headline { grid-template-columns: 1fr; gap: 0.5rem; }
+  .answer { font-size: 1.12rem; }
+}
+@media print { img { max-width: 100% !important; height: auto !important; } }
